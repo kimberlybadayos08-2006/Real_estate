@@ -19,26 +19,6 @@ const regions: { name: Region; image: string }[] = [
   },
 ];
 
-const locations = [
-  {
-    name: "Makati",
-    count: "248 properties",
-    image:
-      "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    name: "Tagaytay",
-    count: "126 properties",
-    image:
-      "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    name: "Cebu City",
-    count: "94 properties",
-    image:
-      "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=80",
-  },
-];
 
 function ArrowRight() {
   return (
@@ -306,6 +286,7 @@ function App() {
   const [search, setSearch] = useState({ location: "", type: "", budget: "" });
   const [selectedRegion, setSelectedRegion] = useState<Region | null>(null);
   const [selectedType, setSelectedType] = useState("All");
+  const [browsingAllProperties, setBrowsingAllProperties] = useState(false);
   const [pathname, setPathname] = useState(window.location.pathname);
 
   useEffect(() => {
@@ -318,6 +299,13 @@ function App() {
   const routeProperty = propertyRouteMatch
     ? properties.find((property) => property.id === Number(propertyRouteMatch[1]))
     : undefined;
+  const isAboutRoute = pathname === "/about";
+
+  function navigateToPage(path: string) {
+    window.history.pushState({}, "", path);
+    setPathname(window.location.pathname);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 
   function navigateToProperty(property: Property) {
     window.history.pushState({}, "", `/properties/${property.id}`);
@@ -328,11 +316,13 @@ function App() {
   function backToProperties() {
     window.history.pushState({}, "", "/#properties");
     setPathname("/");
+    setBrowsingAllProperties(true);
     window.setTimeout(() => document.getElementById("properties")?.scrollIntoView({ behavior: "smooth" }), 0);
   }
 
   const visibleProperties = useMemo(() => {
     const query = search.location.trim().toLowerCase();
+    const showingFeatured = !browsingAllProperties && !selectedRegion && !query && !search.type && !search.budget;
     return properties.filter((property) => {
       const matchesLocation =
         !query ||
@@ -341,12 +331,15 @@ function App() {
       const matchesRegionType = selectedType === "All" || property.type === selectedType;
       const maximum = search.budget ? Number(search.budget) : Infinity;
       const matchesRegion = !selectedRegion || property.region === selectedRegion;
-      return matchesLocation && matchesType && matchesRegionType && property.price <= maximum && matchesRegion;
+      const matchesFeatured = !showingFeatured || property.featured === true;
+      return matchesLocation && matchesType && matchesRegionType && property.price <= maximum && matchesRegion && matchesFeatured;
     });
-  }, [search, selectedRegion, selectedType]);
+  }, [search, selectedRegion, selectedType, browsingAllProperties]);
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setBrowsingAllProperties(true);
+    setSelectedRegion(null);
     setSearch({
       location,
       type: propertyType === "Any property type" ? "" : propertyType,
@@ -355,26 +348,20 @@ function App() {
     document.getElementById("properties")?.scrollIntoView({ behavior: "smooth" });
   }
 
-  function searchCity(city: string) {
-    setLocation(city);
-    setSearch({ location: city, type: "", budget: "" });
-    setSelectedType("All");
-    document.getElementById("properties")?.scrollIntoView({ behavior: "smooth" });
-  }
 
   return (
     <>
-      <header className={`site-header${menuOpen ? " menu-open" : ""}${routeProperty ? " detail-header" : ""}`}>
+      <header className={`site-header${menuOpen ? " menu-open" : ""}${routeProperty || isAboutRoute ? " detail-header" : ""}`}>
         <a className="brand" href="/" aria-label="Elite Estate home">
           <span className="brand-mark">EE</span>
           <span className="brand-name"><span>Elite</span> <span>Estate</span></span>
         </a>
         <div className="header-links">
           <nav className="main-nav" aria-label="Main navigation">
-            <a href="/" onClick={() => setMenuOpen(false)}>Home</a>
-            <a href={routeProperty ? "/#properties" : "#properties"} onClick={() => setMenuOpen(false)}>Properties</a>
-            <a href={routeProperty ? "/#about" : "#about"} onClick={() => setMenuOpen(false)}>About Us</a>
-            <a href={routeProperty ? "/#contact" : "#contact"} onClick={() => setMenuOpen(false)}>Contact</a>
+            <a href="/" onClick={(event) => { event.preventDefault(); setMenuOpen(false); navigateToPage("/"); }}>Home</a>
+            <a href={routeProperty || isAboutRoute ? "/#properties" : "#properties"} onClick={(event) => { event.preventDefault(); setMenuOpen(false); if (routeProperty || isAboutRoute) { navigateToPage("/#properties"); window.setTimeout(() => document.getElementById("properties")?.scrollIntoView({ behavior: "smooth" }), 0); } else { document.getElementById("properties")?.scrollIntoView({ behavior: "smooth" }); } }}>Properties</a>
+            <a href="/about" onClick={(event) => { event.preventDefault(); setMenuOpen(false); navigateToPage("/about"); }}>About Us</a>
+            <a href={routeProperty || isAboutRoute ? "/#contact" : "#contact"} onClick={(event) => { event.preventDefault(); setMenuOpen(false); if (routeProperty || isAboutRoute) { navigateToPage("/#contact"); window.setTimeout(() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }), 0); } else { document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }); } }}>Contact</a>
           </nav>
           <div className="auth-actions">
             <a className="login-link" href="#login">Login</a>
@@ -395,6 +382,32 @@ function App() {
 
       {routeProperty ? (
         <PropertyDetail property={routeProperty} onBack={backToProperties} onChat={() => setChatOpen(true)} />
+      ) : isAboutRoute ? (
+        <main>
+          <section className="about-section section">
+            <div className="about-image">
+              <img
+                src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1300&q=85"
+                alt="Warm, light-filled modern home"
+              />
+              <div className="image-note"><strong>18</strong><span>years of finding<br />the right place</span></div>
+            </div>
+            <div className="about-copy">
+              <p className="eyebrow eyebrow-dark">More than a property</p>
+              <h2>We help you find<br />where life <em>happens.</em></h2>
+              <p>
+                A home is more than an address. It’s where life unfolds. Our local
+                experts make finding your next chapter feel simple, personal, and
+                genuinely exciting.
+              </p>
+              <a className="button button-outline" href="/#contact" onClick={(event) => { event.preventDefault(); navigateToPage("/#contact"); window.setTimeout(() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }), 0); }}>Get to know us <ArrowRight /></a>
+              <div className="about-points">
+                <div><strong>01</strong><span>People-first guidance</span></div>
+                <div><strong>02</strong><span>Local expertise, nationwide</span></div>
+              </div>
+            </div>
+          </section>
+        </main>
       ) : (
       <>
       <main>
@@ -458,8 +471,11 @@ function App() {
         <section className="section properties-section" id="properties">
           <div className="section-heading">
             <div>
-              <p className="eyebrow eyebrow-dark">A place for every story</p>
-              <h2>{selectedRegion ? <>Explore <em>{selectedRegion}</em> properties</> : <>Explore our <em>properties</em></>}</h2>
+              <p className="eyebrow eyebrow-dark">Handpicked for you</p>
+              <h2>{selectedRegion ? <>Explore <em>{selectedRegion}</em> properties</> : browsingAllProperties ? <>Explore <em>all properties</em></> : <>Featured <em>Properties</em></>}</h2>
+              {!selectedRegion && !browsingAllProperties && (
+                <p className="section-intro">Discover our top picks across Luzon, Visayas, and Mindanao.</p>
+              )}
             </div>
             {selectedRegion ? (
               <button className="text-link" type="button" onClick={() => {
@@ -469,14 +485,22 @@ function App() {
                 Back to regions <ArrowRight />
               </button>
             ) : (
-              <button className="text-link" type="button" onClick={() => {
-                setLocation("");
-                setPropertyType("Any property type");
-                setBudget("Any budget");
-                setSearch({ location: "", type: "", budget: "" });
-              }}>
+              <a
+                className="text-link"
+                href="#properties"
+                onClick={(event) => {
+                  event.preventDefault();
+                  setLocation("");
+                  setPropertyType("Any property type");
+                  setBudget("Any budget");
+                  setSearch({ location: "", type: "", budget: "" });
+                  setSelectedType("All");
+                  setBrowsingAllProperties(true);
+                  document.getElementById("properties")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
                 View all properties <ArrowRight />
-              </button>
+              </a>
             )}
           </div>
           {selectedRegion && (
@@ -528,7 +552,7 @@ function App() {
                 <p>No properties available in this region yet.</p>
               </div>
             )
-          ) : (
+          ) : browsingAllProperties ? (
             <div className="region-grid">
               {regions.map((region) => {
                 const count = properties.filter((property) => property.region === region.name).length;
@@ -552,55 +576,54 @@ function App() {
                 );
               })}
             </div>
+          ) : (
+            <div className="property-grid">
+              {visibleProperties.map((property) => (
+                <article className="property-card" key={property.id}>
+                  <div className="property-image">
+                    <img src={property.image} alt={property.imageAlt} loading="lazy" />
+                    {property.tag && <span className="property-tag">{property.tag}</span>}
+                    <span className="property-type-badge">{property.type}</span>
+                  </div>
+                  <div className="property-details">
+                    <div className="property-price">{formatPrice(property.price)}</div>
+                    <h3>{property.name}</h3>
+                    <p className="property-location">{property.location}</p>
+                    <div className="property-meta"><span>{property.size}</span></div>
+                    <button className="button button-outline property-detail-button" type="button" onClick={() => navigateToProperty(property)}>
+                      View details <ArrowRight />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
           )}
         </section>
 
-        <section className="locations-section" id="locations">
-          <div className="section section-inner">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow eyebrow-dark">Find your neighborhood</p>
-                <h2>Places worth <em>coming home to</em></h2>
-              </div>
-              <p className="section-intro">From vibrant city life to quiet weekends away, find the place that feels like you.</p>
-            </div>
-            <div className="location-grid">
-              {locations.map((item) => (
-                <button className="location-card" key={item.name} type="button" onClick={() => searchCity(item.name)}>
-                  <img src={item.image} alt="" loading="lazy" />
-                  <span className="location-overlay" />
-                  <span className="location-copy"><strong>{item.name}</strong><small>{item.count}</small></span>
-                  <span className="location-arrow"><ArrowRight /></span>
-                </button>
-              ))}
-            </div>
+        <section className="why-choose-section" aria-labelledby="why-choose-heading">
+          <div className="why-choose-heading">
+            <p>Why Choose Us</p>
+            <h2 id="why-choose-heading">The Elite Estate Advantage</h2>
+          </div>
+          <div className="why-choose-grid">
+            <article className="why-choose-card">
+              <div className="why-choose-icon" aria-hidden="true">✓</div>
+              <h3>Verified Listings.</h3>
+              <p>Every property is verified by licensed PRC brokers and developers.</p>
+            </article>
+            <article className="why-choose-card">
+              <div className="why-choose-icon" aria-hidden="true">★</div>
+              <h3>Trusted Agents.</h3>
+              <p>Our network of PRC-licensed professionals spans all major cities.</p>
+            </article>
+            <article className="why-choose-card">
+              <div className="why-choose-icon" aria-hidden="true">◈</div>
+              <h3>Easy Reservations.</h3>
+              <p>Reserve your dream property or schedule a viewing in minutes.</p>
+            </article>
           </div>
         </section>
 
-        <section className="about-section section" id="about">
-          <div className="about-image">
-            <img
-              src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1300&q=85"
-              alt="Warm, light-filled modern home"
-              loading="lazy"
-            />
-            <div className="image-note"><strong>18</strong><span>years of finding<br />the right place</span></div>
-          </div>
-          <div className="about-copy">
-            <p className="eyebrow eyebrow-dark">More than a property</p>
-            <h2>We help you find<br />where life <em>happens.</em></h2>
-            <p>
-              A home is more than an address. It’s where life unfolds. Our local
-              experts make finding your next chapter feel simple, personal, and
-              genuinely exciting.
-            </p>
-            <a className="button button-outline" href="#contact">Get to know us <ArrowRight /></a>
-            <div className="about-points">
-              <div><strong>01</strong><span>People-first guidance</span></div>
-              <div><strong>02</strong><span>Local expertise, nationwide</span></div>
-            </div>
-          </div>
-        </section>
 
         <section className="contact-banner" id="contact">
           <div>
@@ -619,7 +642,7 @@ function App() {
           <span>Elite Estate</span>
         </a>
         <span>© 2025 Elite Estate Philippines</span>
-        <div><a href="#properties">Properties</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+        <div><a href="#properties">Properties</a><a href="/about">About</a><a href="#contact">Contact</a></div>
       </footer>
       </>
       )}

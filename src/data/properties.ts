@@ -32,6 +32,7 @@ export type Property = {
   description: string;
   features: string[];
   tag?: string;
+  featured?: boolean;
 };
 
 const placeholder = (photoId: string) =>
@@ -90,6 +91,7 @@ export const properties: Property[] = [
     ]),
     description: "A spacious contemporary home in the leafy Ayala Alabang community. Enjoy generous living spaces and a private garden.",
     tag: "FEATURED",
+    featured: true,
   },
   {
     id: 2,
@@ -139,6 +141,7 @@ export const properties: Property[] = [
       "photo-1600585152915-d208bec867a1",
     ]),
     description: "A light-filled penthouse along Roxas Boulevard with expansive views and easy access to the bay.",
+    featured: true,
   },
   {
     id: 5,
@@ -188,6 +191,7 @@ export const properties: Property[] = [
     ]),
     description: "A modern Cebu City condominium with generous windows and convenient access to business districts.",
     tag: "FEATURED",
+    featured: true,
   },
   {
     id: 8,
@@ -237,6 +241,7 @@ export const properties: Property[] = [
     ]),
     description: "A small resort-style property in Malay, Aklan, suited for a private island retreat or hospitality venture.",
     tag: "ISLAND LIVING",
+    featured: true,
   },
   {
     id: 11,
@@ -286,6 +291,7 @@ export const properties: Property[] = [
     ]),
     description: "A spacious family home in Davao City with a practical layout and room for outdoor living.",
     tag: "NEW LISTING",
+    featured: true,
   },
   {
     id: 14,
@@ -334,6 +340,7 @@ export const properties: Property[] = [
       "photo-1517502884422-41eaead166d4",
     ]),
     description: "A street-level retail unit in General Santos, suitable for a neighborhood shop or service business.",
+    featured: true,
   },
   {
     id: 17,

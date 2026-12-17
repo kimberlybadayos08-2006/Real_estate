@@ -205,6 +205,17 @@ h2 em { color: var(--copper); }
 .empty-results h3 { margin-bottom: 8px; font: 500 23px var(--serif); }
 .empty-results p { margin-bottom: 18px; color: var(--muted); font-size: 13px; }
 
+.why-choose-section { padding: 80px var(--page-gutter); background: #1c1917; color: #fff; }
+.why-choose-heading { margin-bottom: 42px; text-align: center; }
+.why-choose-heading p { margin: 0 0 12px; color: #c8602b; font-size: 12px; font-weight: 600; letter-spacing: 2.4px; text-transform: uppercase; }
+.why-choose-heading h2 { color: #fff; }
+.why-choose-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.why-choose-card { min-height: 270px; padding: 32px; border: 1px solid #4a4541; border-radius: 24px; background: #292524; transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+.why-choose-card:hover { transform: translateY(-6px); border-color: #c8602b; box-shadow: 0 14px 28px rgba(0, 0, 0, .18); }
+.why-choose-icon { display: grid; width: 60px; height: 60px; margin-bottom: 24px; place-items: center; border-radius: 16px; background: #c8602b; color: #fff; font-size: 29px; font-weight: 700; }
+.why-choose-card h3 { margin: 0 0 12px; font: 600 24px/1.2 var(--serif); }
+.why-choose-card > p { margin: 0; color: #a8a29e; font-size: 17px; line-height: 1.7; }
+
 .locations-section { background: #f6f5f1; }
 .section-inner { padding-top: 95px; padding-bottom: 100px; }
 .section-intro { max-width: 330px; margin: 0 0 4px; color: #777c78; font-size: 12px; line-height: 1.8; }
@@ -262,6 +273,7 @@ h2 em { color: var(--copper); }
 @media (max-width: 900px) {
   :root { --page-gutter: 5vw; }
   .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .why-choose-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .property-page-layout { grid-template-columns: minmax(0, 1fr) 310px; gap: 30px; }
   .region-grid { gap: 14px; }
   .region-card { min-height: 230px; padding: 18px; }
@@ -308,6 +320,11 @@ h2 em { color: var(--copper); }
   .properties-section { padding-top: 65px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 18px; margin-bottom: 25px; }
   .section-heading h2 { font-size: 35px; }
+  .why-choose-section { padding: 65px var(--page-gutter); }
+  .why-choose-heading { margin-bottom: 28px; }
+  .why-choose-heading h2 { font-size: 35px; }
+  .why-choose-grid { grid-template-columns: 1fr; gap: 16px; }
+  .why-choose-card { min-height: 0; padding: 26px; }
   .property-grid { gap: 24px 12px; }
   .region-grid { grid-template-columns: 1fr; gap: 12px; }
   .region-card { min-height: 195px; }
